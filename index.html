@@ -38,7 +38,7 @@
   .links { display:flex; flex-direction:column; justify-content:center; padding:26px clamp(18px,3vw,44px); }
   .rechts { display:flex; flex-direction:column; align-items:center; justify-content:center;
             padding:18px clamp(12px,2vw,32px); background:radial-gradient(ellipse at 50% 46%, #2a1d13 0%, #171310 38%, #121212 72%); }
-  #plattenspieler { width:100%; height:auto; max-height:calc(100vh - 130px); filter:drop-shadow(0 28px 38px rgba(0,0,0,.65)); }
+  #plattenspieler { width:100%; height:auto; max-height:calc(100vh - 175px); filter:drop-shadow(0 28px 38px rgba(0,0,0,.65)); }
   #tellerinfo { margin:10px 0 0; color:var(--leise); font-size:.9rem; letter-spacing:.3px; min-height:1.3em; text-align:center; }
 
   .ueberschrift { margin:0; font-size:clamp(2rem, 3.3vw, 3.1rem); line-height:1.06; letter-spacing:.3px; }
@@ -128,17 +128,33 @@
   .tonzeile #tellerinfo { margin:0; }
   #tonknopf { margin:0; padding:6px 12px; font-size:.85rem; background:transparent; color:var(--leise); border:1px solid var(--rand); font-weight:400; }
   #tonknopf:hover { color:var(--text); border-color:var(--akzent); }
-  /* Tarif-Karte unter dem Plattenspieler (08.12.): Wer 33/45 drückt, bekommt den passenden Weg dazu */
-  .tarifkarte { margin:14px auto 0; max-width:560px; padding:16px 18px; border-radius:14px; background:var(--karte);
-                border:1px solid var(--akzent); text-align:left; animation:auftauchen .35s ease-out; }
-  .tarifkarte .tk-kopf { display:block; font-size:1.15rem; font-weight:700; }
-  .tarifkarte .tk-tempo { color:var(--akzent); font-weight:600; font-size:.9rem; margin-left:6px; }
-  .tarifkarte .tk-satz { display:block; margin:6px 0 4px; color:var(--leise); line-height:1.5; }
-  .tarifkarte .tk-knoepfe { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .tarifkarte .tk-mehr { color:var(--akzent); font-size:.9rem; text-decoration:none; margin-top:12px; }
-  .tarifkarte .tk-mehr:hover { text-decoration:underline; }
-  @keyframes auftauchen { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
-  @media (prefers-reduced-motion: reduce) { .tarifkarte { animation:none; } }
+  /* Tarif-Fenster (08.12., George): Wer 33/45 drückt, hat gefragt → Antwort im Fenster, Chat geht darin weiter */
+  #tarifDialog { width:min(560px, 92vw); max-height:92vh; padding:0; border:1px solid var(--akzent); border-radius:18px;
+                 background:var(--karte); color:var(--text); box-shadow:0 30px 80px rgba(0,0,0,.7); }
+  #tarifDialog[open] { animation:auftauchen .3s ease-out; }
+  #tarifDialog::backdrop { background:rgba(0,0,0,.62); backdrop-filter:blur(3px); }
+  .td-innen { padding:24px 24px 22px; position:relative; }
+  .td-zu { position:absolute; top:12px; right:12px; margin:0; padding:4px 10px; font-size:1.3rem; line-height:1; background:transparent; color:var(--leise); border:1px solid var(--rand); }
+  .td-zu:hover { color:var(--text); border-color:var(--akzent); }
+  .td-kopf { display:flex; gap:16px; align-items:center; margin:0 34px 12px 0; }
+  .td-kopf h2 { margin:0; font-size:1.35rem; line-height:1.2; }
+  .td-kopf .td-tarif { display:block; color:var(--akzent); font-weight:600; font-size:.95rem; margin-top:4px; }
+  .td-satz { margin:0 0 8px; font-weight:600; line-height:1.45; }
+  .td-txt { margin:0 0 6px; color:var(--leise); line-height:1.5; }
+  .td-knoepfe { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .td-knoepfe button { margin-top:0; }
+  .td-demo { font-size:.8rem; color:var(--leise); margin:14px 0 0; }
+  #tdChat #schritt3 { margin-top:0; border:0; padding:0; background:transparent; }
+  #tdChat #verlauf { height:min(42vh, 380px); }
+  #tdChat #chatTitel { margin-right:40px; }
+  #schritt1.leuchtet { animation:leuchten 1.6s ease-out 2; }
+  @keyframes leuchten { 0% { box-shadow:0 0 0 0 rgba(255,122,26,.0); border-color:var(--rand); } 30% { box-shadow:0 0 0 4px rgba(255,122,26,.45); border-color:var(--akzent); } 100% { box-shadow:0 0 0 0 rgba(255,122,26,0); border-color:var(--rand); } }
+  @keyframes auftauchen { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { #tarifDialog[open], #schritt1.leuchtet { animation:none; } }
+  @media (max-width: 600px) {
+    #tarifDialog { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; border:0; }
+    #tdChat #verlauf { height:calc(100dvh - 330px); }
+  }
   #knopf33:focus-visible rect, #knopf45:focus-visible rect { stroke:#ff7a1a; stroke-width:2; }
   #knopf33, #knopf45 { outline:none; }
   .led { fill:#3a2a1e; transition:fill .4s; }
@@ -394,16 +410,28 @@
   <p id="tellerinfo">Leg deinen Tarif auf: 45 (Single) oder 33 (Album). 🎶 · <a href="#tarife">Unsere Tarife ↓</a></p>
   <button type="button" id="tonknopf" aria-pressed="true">🔊 Ton an</button>
 </div>
-<!-- Tarif-Karte: erscheint, wenn jemand 33/45 drückt (nur ohne Anmeldung) -->
-<div id="tarifkarte" class="tarifkarte versteckt" aria-live="polite">
-  <span class="tk-kopf"><span id="tkTitel">Single</span><span class="tk-tempo" id="tkTempo">die 45er</span></span>
-  <span class="tk-satz" id="tkSatz">Schnell &amp; selbst. Du hast es in der Hand.</span>
-  <span class="tk-knoepfe">
-    <button type="button" id="tkStart" data-start="single">Mit Single starten →</button>
-    <button type="button" class="leise" data-aktion="anmelden">Schon dabei? Anmelden</button>
-    <a href="#tarife" class="tk-mehr">Mehr zum Tarif ↓</a>
-  </span>
-</div>
+<!-- Tarif-Fenster: öffnet sich, wenn jemand 33/45 drückt (nur ohne Anmeldung) – der Chat geht darin weiter -->
+<dialog id="tarifDialog" aria-labelledby="tdTitel">
+  <div class="td-innen">
+    <button type="button" class="td-zu" id="tdZu" aria-label="Fenster schließen – die Musik läuft weiter">×</button>
+    <div id="tdInfo">
+      <div class="td-kopf">
+        <span class="mini single" id="tdPlatte" aria-hidden="true"></span>
+        <div><h2 id="tdTitel">Du hast die Single aufgelegt 🎵</h2><span class="td-tarif" id="tdTarif">Tarif „Single“ · die 45er</span></div>
+      </div>
+      <p class="td-satz" id="tdSatz">Schnell &amp; selbst. Du hast es in der Hand.</p>
+      <p class="td-txt" id="tdTxt1">Release-Datum, Stores und Länder wählst du selbst im Portal – zum kleinen Festpreis pro Release.</p>
+      <p class="td-txt" id="tdTxt2">Perfekt für deinen ersten Track, regelmäßige Singles und zum Ausprobieren.</p>
+      <div class="td-knoepfe">
+        <button type="button" id="tdLos" autofocus>🎤 Mit Savas loslegen</button>
+        <button type="button" class="leise" id="tdAnmelden">Schon Künstler? Anmelden</button>
+        <button type="button" class="leise" id="tdHoeren">Nur reinhören</button>
+      </div>
+      <p class="td-demo">Demo-Projekt: LoudWax ist ausgedacht – kein Vertrag, keine echten Preise.</p>
+    </div>
+    <div id="tdChat"></div>
+  </div>
+</dialog>
 </div>
 
 </div>
@@ -540,7 +568,9 @@
   // Alles wird live im Browser erzeugt (Web Audio) – keine Musikdateien, keine fremden Aufnahmen, GEMA-frei.
   // Stil (v5): Trip-Hop – Fläche, Cello, schwerer Bass, schleppender Breakbeat, viel Hall. 82 BPM, D-Moll. Komposition: C&G.
   // Ton gibt es nur nach einem Klick (Login oder START) – so wollen es die Browser, und niemand wird überrumpelt.
-  const TON = { ctx:null, an:true, stumm:null, lauf:null, knister:null, rausch:null, ende:null };
+  const TON = { ctx:null, an:true, stumm:null, lauf:null, warte:null, knister:null, rausch:null, ende:null, warteEnde:null };
+  // Ruhe beim Chatten: Sobald der Chat startet (Gast oder nach dem Login), blendet die Warteschleifen-Lala sanft aus.
+  function ruheBitte() { stoppeKanal('warte', 1.5); }
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   function tonbereit() {
@@ -712,32 +742,53 @@
     return start + TAKTE * 16 * SCHRITT;
   }
 
+  // Klang-Konzept (George 08.12.): Der Plattenspieler macht nur kurzes Klang-Feedback (Plopp + Knistern, ~3 s).
+  // Musik gibt es nur als „Warteschleifen-Lala“: vom Klick auf „Code schicken“ bis zum Login (max. ~1 Minute).
+  // Zwei getrennte Kanäle: TON.lauf = Feedback · TON.warte = Warteschleife (das Feedback würgt die Musik nicht ab).
   function nadelSetztAuf() {
     if (!TON.ctx || TON.ctx.state !== 'running') return;
-    stoppeTon(true);
+    stoppeKanal('lauf', 0.05);
     const c = TON.ctx, t0 = c.currentTime + 0.03;
     const lauf = TON.lauf = c.createGain(); lauf.gain.value = 0.8; lauf.connect(TON.stumm);
     // „Plopp“ beim Aufsetzen
     const o = c.createOscillator(), g = c.createGain();
     o.frequency.value = 55; huelle(g, t0, 0.5, 0.25); o.connect(g); g.connect(lauf); o.start(t0); o.stop(t0 + 0.3);
-    // Knistern: erst kräftig, dann leise unter der Musik
+    // Knistern: erst kräftig, dann leise, nach ~3 Sekunden ausgeklungen
     const k = c.createBufferSource(), kf = c.createBiquadFilter(), kg = c.createGain();
     k.buffer = TON.knister; k.loop = true; kf.type = 'highpass'; kf.frequency.value = 900;
     kg.gain.setValueAtTime(0.9, t0); kg.gain.linearRampToValueAtTime(0.35, t0 + 1.6);
     k.connect(kf); kf.connect(kg); kg.connect(lauf); k.start(t0);
-    const ende = stueck(lauf, t0 + 1.4);
-    lauf.gain.setValueAtTime(0.8, ende - 16 * SCHRITT); lauf.gain.linearRampToValueAtTime(0, ende + 0.5);
-    k.stop(ende + 0.6);
-    TON.ende = setTimeout(() => { if (TON.lauf === lauf) { lauf.disconnect(); TON.lauf = null; } }, (ende - c.currentTime + 1) * 1000);
-  }
-  function stoppeTon(sofort) {
+    lauf.gain.setValueAtTime(0.8, t0 + 1.5); lauf.gain.linearRampToValueAtTime(0, t0 + 3.5);
+    k.stop(t0 + 3.6);
     clearTimeout(TON.ende);
-    const lauf = TON.lauf; if (!lauf || !TON.ctx) return;
+    TON.ende = setTimeout(() => { if (TON.lauf === lauf) { lauf.disconnect(); TON.lauf = null; } }, 4000);
+  }
+  // Warteschleifen-Lala: startet bei „Code schicken“, endet beim Login (oder Abbruch), spätestens nach dem Stück
+  function warteschleife() {
+    tonbereit();
+    if (!TON.ctx || TON.ctx.state !== 'running') return;
+    stoppeKanal('warte', 0.05);
+    const c = TON.ctx, t0 = c.currentTime + 0.05;
+    const warte = TON.warte = c.createGain(); warte.gain.value = 0; warte.connect(TON.stumm);
+    warte.gain.linearRampToValueAtTime(0.7, t0 + 1.2);                 // sanft einblenden
+    const ende = Math.min(stueck(warte, t0), t0 + 60);
+    warte.gain.setValueAtTime(0.7, ende - 4); warte.gain.linearRampToValueAtTime(0, ende);
+    clearTimeout(TON.warteEnde);
+    TON.warteEnde = setTimeout(() => { if (TON.warte === warte) { warte.disconnect(); TON.warte = null; } }, (ende - c.currentTime + 0.5) * 1000);
+  }
+  function stoppeKanal(kanal, dauer) {
+    const knoten = TON[kanal]; if (!knoten || !TON.ctx) return;
+    if (kanal === 'warte') clearTimeout(TON.warteEnde); else clearTimeout(TON.ende);
     const jetzt = TON.ctx.currentTime;
-    lauf.gain.cancelScheduledValues(jetzt); lauf.gain.setValueAtTime(lauf.gain.value, jetzt);
-    lauf.gain.linearRampToValueAtTime(0, jetzt + (sofort ? 0.05 : 0.4));
-    setTimeout(() => lauf.disconnect(), 600);
-    TON.lauf = null;
+    knoten.gain.cancelScheduledValues(jetzt); knoten.gain.setValueAtTime(knoten.gain.value, jetzt);
+    knoten.gain.linearRampToValueAtTime(0, jetzt + dauer);
+    setTimeout(() => knoten.disconnect(), dauer * 1000 + 200);
+    TON[kanal] = null;
+  }
+  // alles leise: Zahl = sanftes Ausblenden in Sekunden, true = sofort
+  function stoppeTon(sofort) {
+    const dauer = sofort === true ? 0.05 : (typeof sofort === 'number' ? sofort : 0.4);
+    stoppeKanal('lauf', dauer); stoppeKanal('warte', dauer);
   }
   $('tonknopf').addEventListener('click', () => {
     TON.an = !TON.an;
@@ -803,6 +854,8 @@
   // ── Schritt 1: Code anfordern ───────────────────────────────────
   $('form1').addEventListener('submit', async e => {
     e.preventDefault();
+    warteschleife();                 // 🎶 Warteschleifen-Lala bis zum Login (Klick = Browser erlaubt Ton)
+    if (!$('plattenspieler').classList.contains('spielt')) auflegen(vorschau || 'album');   // Platte dreht, solange man wartet
     const nr = $('kundennr').value.trim().toUpperCase();
     $('knopf1').disabled = true; meldung('meldung1', 'Einen Moment …');
     try {
@@ -834,7 +887,7 @@
     } finally { $('knopf2').disabled = false; }
   });
 
-  $('zurueck').addEventListener('click', () => { $('code').value = ''; zeige(1); meldung('meldung1', ''); });
+  $('zurueck').addEventListener('click', () => { ruheBitte(); $('code').value = ''; zeige(1); meldung('meldung1', ''); });
 
   // ── Schritt 3: Chat ─────────────────────────────────────────────
   function blase(text, wer) {
@@ -855,6 +908,7 @@
   function starteChat(gast) {
     neueSitzung();
     versteckeTarifkarte();                           // Chat läuft: Karte hat ihren Job getan
+    ruheBitte();                                     // Chat läuft: Musik sanft aus, Konzentration auf Savas
     speicher.gast = !!gast; speicher.gastNachrichten = 0;
     $('verlauf').innerHTML = ''; $('nachricht').value = '';     // nichts aus einem früheren Chat mitschleppen
     $('chatTitel').textContent = gast ? 'Frag Savas – ohne Anmeldung 🎤' : 'Willkommen! 🎵';
@@ -883,6 +937,7 @@
   document.querySelectorAll('[data-aktion="gast"]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); gastChat(); }));
   document.querySelectorAll('[data-aktion="anmelden"]').forEach(el => el.addEventListener('click', e => {
     e.preventDefault();
+    ruheBitte();
     if (speicher.token) { $('oben').scrollIntoView(); return; }      // schon angemeldet: nur nach oben
     zeige(1); $('oben').scrollIntoView(); $('kundennr').focus();
   }));
@@ -902,22 +957,63 @@
     $('nachricht').value = 'Ich möchte mit dem Tarif ' + name + ' bei LoudWax einsteigen. Wie geht das?';
     $('nachricht').focus({ preventScroll:true });
   }));
-  // 33/45 am Plattenspieler: Platte auflegen UND den passenden Weg zeigen (Tarif-Karte, nur ohne Anmeldung)
-  const TARIFKARTE = {
-    single: { titel:'Single', tempo:'die 45er', satz:'Schnell & selbst. Du hast es in der Hand.' },
-    album:  { titel:'Album',  tempo:'die LP mit 33⅓', satz:'Mehr Zeit & Begleitung. Wir gehen den Weg mit dir.' }
+  // 33/45 am Plattenspieler: Platte auflegen UND im Fenster erklären, was man gerade gewählt hat (nur ohne Anmeldung)
+  const TARIF_INFO = {
+    single: { platte:'single', titel:'Du hast die Single aufgelegt 🎵', tarif:'Tarif „Single“ · die 45er', name:'Single',
+              satz:'Schnell & selbst. Du hast es in der Hand.',
+              txt1:'Release-Datum, Stores und Länder wählst du selbst im Portal – zum kleinen Festpreis pro Release.',
+              txt2:'Perfekt für deinen ersten Track, regelmäßige Singles und zum Ausprobieren.' },
+    album:  { platte:'lp', titel:'Du hast die LP aufgelegt 🎵', tarif:'Tarif „Album“ · die LP mit 33⅓', name:'Album',
+              satz:'Mehr Zeit & Begleitung. Wir gehen den Weg mit dir.',
+              txt1:'Persönlicher Produktmanager, Playlist-Pitching und Express-Updates – Preis nach Absprache.',
+              txt2:'Perfekt für Alben, EPs, Labels und alle, die groß rauskommen wollen.' }
   };
-  function zeigeTarifkarte(tarif) {
-    if (speicher.token) return;                      // angemeldet: Tarif steht schon fest
-    const k = TARIFKARTE[tarif];
-    $('tkTitel').textContent = k.titel; $('tkTempo').textContent = k.tempo; $('tkSatz').textContent = k.satz;
-    $('tkStart').dataset.start = tarif; $('tkStart').textContent = 'Mit ' + k.titel + ' starten →';
-    const karte = $('tarifkarte');
-    karte.classList.add('versteckt'); void karte.offsetWidth; karte.classList.remove('versteckt');   // Animation neu starten
+  const dlg = $('tarifDialog');
+  let dlgTarif = 'single';
+  function oeffneTarifDialog(tarif) {
+    if (speicher.token || !dlg.showModal) return;    // angemeldet: Tarif steht schon fest · uralter Browser: kein Fenster
+    const k = TARIF_INFO[tarif]; dlgTarif = tarif;
+    $('tdTitel').textContent = k.titel; $('tdTarif').textContent = k.tarif; $('tdSatz').textContent = k.satz;
+    $('tdTxt1').textContent = k.txt1; $('tdTxt2').textContent = k.txt2;
+    $('tdPlatte').className = 'mini ' + k.platte;
+    $('tdInfo').classList.remove('versteckt');
+    if (!dlg.open) dlg.showModal();
+    $('tdLos').focus();
   }
-  const versteckeTarifkarte = () => $('tarifkarte').classList.add('versteckt');
+  // „Mit Savas loslegen“: Gast-Chat startet IM Fenster (Frage vorgefüllt, abgeschickt wird erst mit „Senden“)
+  $('tdLos').addEventListener('click', () => {
+    delete speicher.token; delete speicher.kundennr;
+    starteChat(true);
+    $('tdChat').appendChild($('schritt3'));          // derselbe Chat, nur im Fenster
+    $('tdInfo').classList.add('versteckt');
+    $('nachricht').value = 'Ich möchte mit dem Tarif ' + TARIF_INFO[dlgTarif].name + ' bei LoudWax einsteigen. Wie geht das?';
+    $('nachricht').focus();
+  });
+  // „Schon Künstler? Anmelden“: Fenster zu, Anmelde-Box leuchtet kurz auf
+  $('tdAnmelden').addEventListener('click', () => {
+    ruheBitte();
+    dlg.close();
+    zeige(1);
+    const box = $('schritt1'); box.classList.remove('leuchtet'); void box.offsetWidth; box.classList.add('leuchtet');
+    box.scrollIntoView({ block:'center' });
+    $('kundennr').focus({ preventScroll:true });
+  });
+  $('tdHoeren').addEventListener('click', () => dlg.close());
+  $('tdZu').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });     // Klick neben das Fenster = zu
+  // Fenster zu: Chat zieht zurück auf die Seite (links) und läuft dort weiter – die Musik auch
+  dlg.addEventListener('close', () => {
+    if ($('tdChat').contains($('schritt3'))) {
+      document.querySelector('main').appendChild($('schritt3'));
+      if (!chatBeendet && !$('schritt3').classList.contains('versteckt')) $('schritt3').scrollIntoView({ block:'center' });
+    }
+    chatBeendet = false;
+  });
+  let chatBeendet = false;
+  $('abmelden').addEventListener('click', () => { if (dlg.open) { chatBeendet = true; dlg.close(); } });
+  const versteckeTarifkarte = () => {};             // (alte Karte entfernt – starteChat ruft das noch auf)
   [['knopf33','album'], ['knopf45','single']].forEach(([id, tarif]) => {
-    const los = () => { tonbereit(); auflegen(tarif); zeigeTarifkarte(tarif); };
+    const los = () => { tonbereit(); auflegen(tarif); oeffneTarifDialog(tarif); };
     $(id).addEventListener('click', los);
     $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); los(); } });
   });
