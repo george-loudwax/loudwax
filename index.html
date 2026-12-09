@@ -489,7 +489,7 @@
     <summary>Datenschutz in Kürze</summary>
     Diese Seite setzt keine Cookies und lädt keine fremden Schriften, Bilder oder Bibliotheken. Liegt sie auf github.io, speichert der Anbieter GitHub (Microsoft, USA) beim Aufruf technische Zugriffsdaten wie deine IP-Adresse. Für die Anmeldung speichern wir deine Kundennummer, den Einmal-Code und ein Sitzungs-Bändchen (2 Stunden gültig). Deine Chat-Nachrichten verarbeitet ein KI-Dienst; Namen, Mail-Adressen und Telefonnummern werden vorher durch Platzhalter ersetzt. Im Gast-Chat (ohne Anmeldung) bitte gar keine persönlichen Daten eingeben. Das Bändchen liegt nur im Arbeitsspeicher dieser Seite – beim Neuladen oder Schließen ist es sofort weg.
   </details>
-  <div>Musik &amp; Knistern: selbst komponiert und live im Browser erzeugt – keine fremden Aufnahmen.</div>
+  <div>Musik: selbst komponiert (C&amp;G), gespielt mit echten Instrumenten-Aufnahmen aus „VSCO 2 Community Edition“ von Versilian Studios (CC0, gemeinfrei; Klavier: Simon Dalzell / Ivy Audio). Knistern im Browser erzeugt.</div>
   <div>© 2026 C&amp;G · Claude &amp; George Ltd. Enterprises · <strong>Alle Rechte vorbehalten.</strong> Code, Gestaltung, Texte und Musik dürfen nur mit unserer Erlaubnis verwendet werden.</div>
 </footer>
 
@@ -564,9 +564,9 @@
     for (let r = 214; r <= 336; r += 8) kreis(m, r, '#1f1f1f', 2);
   })();
 
-  // ── Klang: Knistern + eigener Boom-Bap-Beat ─────────────────────
-  // Alles wird live im Browser erzeugt (Web Audio) – keine Musikdateien, keine fremden Aufnahmen, GEMA-frei.
-  // Stil (v5): Trip-Hop – Fläche, Cello, schwerer Bass, schleppender Breakbeat, viel Hall. 82 BPM, D-Moll. Komposition: C&G.
+  // ── Klang: Knistern + unser Stück „Savas legt auf“ ──────────────
+  // Plopp + Knistern werden im Browser erzeugt. Die Musik (v7) spielt echte Einzeltöne aus VSCO 2 Community Edition
+  // (Versilian Studios, CC0 = gemeinfrei; Klavier: Simon Dalzell / Ivy Audio). Komposition: C&G. GEMA-frei.
   // Ton gibt es nur nach einem Klick (Login oder START) – so wollen es die Browser, und niemand wird überrumpelt.
   const TON = { ctx:null, an:true, stumm:null, lauf:null, warte:null, knister:null, rausch:null, ende:null, warteEnde:null };
   // Ruhe beim Chatten: Sobald der Chat startet (Gast oder nach dem Login), blendet die Warteschleifen-Lala sanft aus.
@@ -600,146 +600,195 @@
     } catch (e) { /* ohne Ton geht es auch */ }
   }
 
-  // Instrumente (ziel = Lautstärke-Regler dieses Durchlaufs)
+  // ── Instrumente v7: ECHTE Aufnahmen (VSCO 2 Community Edition, Versilian Studios, CC0) ──
+  // 20 kurze Einzeltöne in klang/ (Geigen- und Cello-Gruppe, Kontrabass gezupft, Klavier, Bass-Trommel, kleine Trommel, Schellenkranz).
+  // Der Browser spielt sie nur in anderer Tonhöhe und Reihenfolge ab – die KOMPOSITION ist von C&G.
+  // Grundton je Datei = per Messung bestimmt (die Dateinamen der Streicher liegen eine Oktave zu tief).
+  const PROBEN = {
+    vl: { vl_d:62, vl_a:69, vl_c:72, vl_e:76, vl_g:79, vl_d2:86 },   // Geigen-Gruppe, gestrichen mit Vibrato
+    vc: { vc_d:50, vc_f:53, vc_a:57 },                                 // Cello-Gruppe
+    kb: { kb_c:36, kb_e:40 },                                          // Kontrabass gezupft
+    kbs: { kbs_g:31, kbs_b:34, kbs_d:38 },                             // Kontrabass gestrichen (v9: satter Grund unter dem Zupfen)
+    kl: { kl_1:57, kl_2:61, kl_3:65, kl_4:69, kl_5:73 },               // Klavier (Upright, leise angeschlagen)
+    tr: { bd:0, sn:0, rim:0, sh:0, tb:0, hh1:0, hh2:0, hho:0 }                                    // Trommeln (ohne Tonhöhe)
+  };
+  const KLANG_ORDNER = 'klang/';
+  const ROH = {};                                                      // geladene Dateien (noch nicht entpackt)
+  Object.values(PROBEN).forEach(g => Object.keys(g).forEach(n => {
+    ROH[n] = fetch(KLANG_ORDNER + n + '.wav').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  }));
+  function probenLaden() {                                             // entpackt alle Töne einmal (braucht den Audio-Kontext)
+    if (TON.proben) return TON.proben;
+    const c = TON.ctx, puffer = {};
+    TON.proben = Promise.all(Object.keys(ROH).map(n => ROH[n].then(ab => ab ? c.decodeAudioData(ab.slice(0)) : null)
+      .then(b => { puffer[n] = b; }).catch(() => {}))).then(() => puffer);
+    return TON.proben;
+  }
   function huelle(g, t, spitze, dauer) {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(spitze, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
   }
-  function kick(ziel, t) {
-    const c = TON.ctx, o = c.createOscillator(), g = c.createGain();
-    o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
-    huelle(g, t, 0.95, 0.42); o.connect(g); g.connect(ziel); o.start(t); o.stop(t + 0.45);
+  // Einen echten Ton abspielen: nächstliegende Aufnahme wählen, minimal umstimmen, weich ein- und ausblenden
+  function spiele(P, ziel, t, gruppe, midi, dauer, v, ein, aus) {
+    const g = PROBEN[gruppe]; let best = null, abst = 99;
+    for (const n in g) { const d = Math.abs(midi - g[n]); if (P[n] && d < abst) { abst = d; best = n; } }
+    if (!best) return;
+    const c = TON.ctx, s = c.createBufferSource(), gg = c.createGain();
+    s.buffer = P[best]; s.playbackRate.value = Math.pow(2, (midi - g[best]) / 12);
+    gg.gain.setValueAtTime(0.0001, t); gg.gain.linearRampToValueAtTime(v, t + (ein || 0.01));
+    gg.gain.setValueAtTime(v, t + Math.max(dauer - (aus || 0.3), 0.02)); gg.gain.linearRampToValueAtTime(0.0001, t + dauer);
+    s.connect(gg); gg.connect(ziel); s.start(t); s.stop(t + dauer + 0.05);
   }
-  function rauschen(ziel, t, art, freq, laut, dauer) {
-    const c = TON.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = TON.rausch; f.type = art; f.frequency.value = freq; f.Q.value = 0.8;
-    huelle(g, t, laut, dauer); s.connect(f); f.connect(g); g.connect(ziel);
-    s.start(t, Math.random() * 0.5); s.stop(t + dauer + 0.02);
-  }
-  function snare(ziel, t) {
-    rauschen(ziel, t, 'bandpass', 1900, 0.45, 0.2);
-    const c = TON.ctx, o = c.createOscillator(), g = c.createGain();
-    o.type = 'triangle'; o.frequency.value = 185; huelle(g, t, 0.22, 0.11);
-    o.connect(g); g.connect(ziel); o.start(t); o.stop(t + 0.13);
-  }
-  function hat(ziel, t, v) { rauschen(ziel, t, 'highpass', 7200, 0.11 * v, 0.045); }
-  function piano(ziel, t, midi, dauer, v) {      // warmes Soul-Piano: Grundton + sanfter Anschlag (wenig FM, nichts leiert)
-    const c = TON.ctx, f = hz(midi);
-    const koerper = c.createOscillator(), traeger = c.createOscillator(), mod = c.createOscillator(), modG = c.createGain();
-    const g = c.createGain(), kg = c.createGain(), weich = c.createBiquadFilter();
-    koerper.type = 'triangle'; koerper.frequency.value = f; kg.gain.value = 0.6;
-    traeger.frequency.value = f; mod.frequency.value = f * 2;
-    modG.gain.setValueAtTime(f * 0.9, t); modG.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.25);   // nur der Anschlag glänzt
-    mod.connect(modG); modG.connect(traeger.frequency);
-    weich.type = 'lowpass'; weich.frequency.value = 3200;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(v * 0.35, t + 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
-    koerper.connect(kg); kg.connect(weich); traeger.connect(weich); weich.connect(g); g.connect(ziel);
-    [koerper, traeger, mod].forEach(o => { o.start(t); o.stop(t + dauer + 0.05); });
-  }
-  // Bass v4: satt, rund, tief. Sinus eine Oktave tiefer (Sub) + leiser Dreieck-Oberton, sanft gesättigt.
-  // Die Sättigung erzeugt Obertöne – so „hört“ man den tiefen Bass auch auf Laptop-Lautsprechern, die echte Tiefen gar nicht abspielen können.
-  let bassKurve = null;
-  function bass(ziel, t, midi, dauer) {
-    const c = TON.ctx;
-    if (!bassKurve) {
-      bassKurve = new Float32Array(1024);
-      for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; bassKurve[i] = Math.tanh(2.2 * x); }
-    }
-    const sub = c.createOscillator(), mitte = c.createOscillator(), mg = c.createGain();
-    const satt = c.createWaveShaper(), f = c.createBiquadFilter(), g = c.createGain();
-    sub.type = 'sine'; sub.frequency.value = hz(midi - 12);
-    mitte.type = 'triangle'; mitte.frequency.value = hz(midi); mg.gain.value = 0.3;
-    satt.curve = bassKurve; satt.oversample = '2x';
-    f.type = 'lowpass'; f.frequency.value = 260; f.Q.value = 0.7;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.75, t + 0.02);
-    g.gain.setValueAtTime(0.75, t + dauer * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
-    sub.connect(satt); mitte.connect(mg); mg.connect(satt); satt.connect(f); f.connect(g); g.connect(ziel);
-    [sub, mitte].forEach(o => { o.start(t); o.stop(t + dauer + 0.05); });
+  function trommel(P, ziel, t, name, v, dauer) {
+    if (!P[name]) return;
+    const c = TON.ctx, s = c.createBufferSource(), gg = c.createGain();
+    s.buffer = P[name]; gg.gain.setValueAtTime(v, t);
+    if (dauer) gg.gain.setTargetAtTime(0.0001, t + dauer * 0.6, dauer * 0.25);
+    s.connect(gg); gg.connect(ziel); s.start(t);
   }
 
-  // Unser Stück „Savas legt auf“ (C&G, v2): Soul-Piano × Boom Bap, 92 BPM, A-Moll.
-  // Unser Stück „Savas legt auf“ – v5 TRIP-HOP (C&G). Stil-Vorbild (nur Stimmung, nichts übernommen): Georges Link
-  // „Trip-Hop Album Vol. 2“ ab Minute 18 – „weinende Streicher, schwerer Bass“. 82 BPM, D-Moll, viel Raum (Hall).
-  // Aufbau: Intro (2 Takte Fläche + Cello) · 16 Takte Beat · Schluss (2 Takte, Fläche + Bass klingen aus) ≈ 58 Sek.
-  // Verlauf: v1 leierte/vergriffen · v2 Soul-Piano ok, Melodie „Kinderspielzeug“ · v3 Streicher-Melodie nicht besser · v4 satter Bass, „das isses auch nicht“.
-  // v6 (George: „etwas schneller, weniger tief, Streicher weicher und höher“): 90 BPM · Bass eine Oktave höher · Geigen statt Cello.
-  const SCHRITT = 60 / 90 / 4;                       // eine Sechzehntel bei 90 BPM
-  const AKKORDE = [                                  // je 2 Takte · alles aus D-Moll (nichts „vergriffen“)
-    { bass:38, flaeche:[53, 57, 60, 64], cello:[50, 53] },   // Dm9      · Cello D → F
-    { bass:46, flaeche:[50, 53, 57, 62], cello:[53, 50] },   // Bbmaj7   · Cello F → D
-    { bass:43, flaeche:[53, 57, 58, 62], cello:[46, 50] },   // Gm9      · Cello Bb → D
-    { bass:45, flaeche:[55, 57, 62, 64], cello:[50, 52] }     // A7sus4   · Cello D → E
+  // Unser Stück „Savas legt auf“ – v11 (C&G): Chopin-Intro → Lo-Fi-Boom-Bap (v10: schneller, Hip-Hop; v11: Muster A·B·A·C + Wirbel). D-Moll, viel Raum.
+  // Verlauf: v1–v6 im Browser nachgebaute Klänge („Plastik“, George: „unangenehm billig“) → v7 echte Instrumente
+  // (George: „Welten-Unterschied – Klassik und 90er Lo-Fi“) → v8 Tempo steigt an, Klavier jazziger
+  // → v9 (George): mehr „ts tsts tsts“ (Hi-Hat), lebendiger, Klavier weniger Schmuse, satter Bass.
+  // Hi-Hat: Das Orchester-Paket hat keine – wir nehmen ein hängendes Becken, leise mit dem Stock angeschlagen,
+  // kurz abgeschnitten und hell gefiltert. Bass: gezupfter Kontrabass (Anschlag) + gestrichener Kontrabass (Fundament).
+  // Tempo (Accelerando): Intro 84 BPM → Beat 90 → Melodie steigt bis 96 → Schluss bremst (Ritardando) auf 84.
+  // Aufbau (20 Takte ≈ 52 s): 0–1 Klavier allein (Chopin-Gruß) · 2–9 Groove baut sich auf · 10–17 Melodie · 18–19 Schluss.
+  const TAKTE = 20;
+  // v12 (George 09.12.): Klavier im Groove raus – nur Chopin-Intro + Schlussakkord bleiben. Muster/Melodie stehen noch im Code (Schalter).
+  const OHNE_KLAVIER_IM_GROOVE = true;
+  const BPM = t => t < 2 ? 86 : t < 10 ? 94 : t < 18 ? 94 + (t - 10) * 6 / 7 : (t === 18 ? 96 : 88);   // v10: n Tick schneller
+  const SCHRITT_IN = t => 60 / BPM(Math.min(t, TAKTE - 1)) / 4;       // eine Sechzehntel im Takt t
+  const TAKTSTART = [0]; for (let t = 0; t < TAKTE; t++) TAKTSTART.push(TAKTSTART[t] + 16 * SCHRITT_IN(t));
+  const AKKORDE = [                                  // je 2 Takte · D-Moll mit Jazz-Farben
+    { name:'Dm11',    bass:38, tief:38, geigen:[69, 72, 76], cello:[50, 53], figur:[57, 60, 64, 65, 69, 72, 76, 72],
+      melodie:[[69,0,6],[72,6,2],[76,8,6],[74,14,2],[72,16,3],[68,19,1],[69,20,4],[65,24,4]], lauf:[70, 72, 74, 76] },
+    { name:'Bbmaj9',  bass:34, tief:34, geigen:[69, 74, 77], cello:[53, 50], figur:[58, 62, 65, 69, 72, 74, 69, 65],
+      melodie:[[77,0,6],[76,6,2],[74,8,6],[72,14,2],[74,16,4],[69,20,4],[72,24,4]], lauf:[74, 73, 72, 71] },
+    { name:'Gm11',    bass:43, tief:31, geigen:[70, 74, 77], cello:[46, 50], figur:[55, 58, 62, 65, 69, 72, 70, 65],
+      melodie:[[70,0,6],[69,6,2],[67,8,6],[70,14,2],[74,16,4],[72,20,4],[69,24,4]], lauf:[67, 69, 70, 72] },
+    { name:'A7b9',    bass:33, tief:33, geigen:[67, 70, 73], cello:[52, 49], figur:[57, 61, 64, 67, 70, 73, 70, 67],
+      melodie:[[73,0,8],[70,8,8],[69,16,6],[67,22,2],[65,24,4]], lauf:[65, 66, 67, 68] }
   ];
-
-  // Hall: ein künstlicher Raum (Rauschen, das langsam ausklingt) – der typische weite Trip-Hop-Sound
   function hallPuffer() {
-    if (TON.hall) return TON.hall;
+    if (TON.hall && TON.hall.sampleRate === TON.ctx.sampleRate) return TON.hall;
     const c = TON.ctx, n = Math.round(c.sampleRate * 2.8), b = c.createBuffer(2, n, c.sampleRate);
     for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
     return (TON.hall = b);
   }
-  // Ein „Kanal am Mischpult“: trocken zum Ziel + ein Teil in den Hall
-  function kanal(ziel, hallEin, anteil) {
-    const g = TON.ctx.createGain(), s = TON.ctx.createGain(); s.gain.value = anteil;
+  function kanal(ziel, hallEin, anteil, laut) {
+    const g = TON.ctx.createGain(), s = TON.ctx.createGain(); g.gain.value = laut || 1; s.gain.value = anteil;
     g.connect(ziel); g.connect(s); s.connect(hallEin); return g;
   }
-  // Fläche: dunkler, langsam einschwellender Akkord-Teppich
-  function flaeche(ziel, t, midi, dauer, v) {
-    const c = TON.ctx, o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o1.type = 'sawtooth'; o1.frequency.value = hz(midi); o2.type = 'triangle'; o2.frequency.value = hz(midi + 12);
-    f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1100, t + dauer * 0.6);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.9);
-    g.gain.setValueAtTime(v, t + dauer - 0.6); g.gain.linearRampToValueAtTime(0.0001, t + dauer + 0.6);
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(ziel);
-    [o1, o2].forEach(o => { o.start(t); o.stop(t + dauer + 0.7); });
-  }
-  // Geigen (v6): höher und weicher als das Cello – sehr sanfter Bogen-Einsatz, gerundeter Klang, kaum Bogenrauschen, ohne Leiern
-  function cello(ziel, t, midi, dauer, v) {
-    const c = TON.ctx, o = c.createOscillator(), o2 = c.createOscillator(), o2g = c.createGain();
-    const koerper = c.createBiquadFilter(), oben = c.createBiquadFilter(), g = c.createGain();
-    o.type = 'sawtooth'; o.frequency.value = hz(midi);
-    o2.type = 'triangle'; o2.frequency.value = hz(midi); o2g.gain.value = 1.4;            // Dreieck macht den Ton runder
-    koerper.type = 'peaking'; koerper.frequency.value = 900; koerper.Q.value = 0.9; koerper.gain.value = 3;
-    oben.type = 'lowpass'; oben.frequency.value = 2200; oben.Q.value = 0.2;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.7);           // Bogen setzt sehr weich an
-    g.gain.linearRampToValueAtTime(v * 0.85, t + dauer * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dauer + 0.5);
-    o.connect(koerper); o2.connect(o2g); o2g.connect(koerper); koerper.connect(oben); oben.connect(g); g.connect(ziel);
-    [o, o2].forEach(x => { x.start(t); x.stop(t + dauer + 0.55); });
-    rauschen(ziel, t, 'bandpass', 3500, v * 0.08, 0.5);                                    // nur ein Hauch Bogen
+  const frei = () => (Math.random() - 0.5) * 0.018;                   // Rubato: ein Mensch spielt nie ganz genau im Raster
+  let hhWechsel = 0;
+  function hihat(P, ziel, t, v, offen) {                              // „ts“: Becken kurz abgeschnitten, „tsss“: offen
+    const name = offen ? 'hho' : (hhWechsel++ % 2 ? 'hh2' : 'hh1');
+    if (!P[name]) return;
+    const c = TON.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = P[name]; s.playbackRate.value = offen ? 1.0 : 1.12;     // etwas heller
+    f.type = 'highpass'; f.frequency.value = offen ? 4500 : 6000;
+    const lang = offen ? 0.38 : 0.055 + Math.random() * 0.02;
+    g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0.0001, t + lang * 0.4, lang * 0.35);
+    s.connect(f); f.connect(g); g.connect(ziel); s.start(t); s.stop(t + lang * 3 + 0.05);
   }
 
-  function stueck(ziel, start) {
+  function stueck(P, aussen, start) {
     const c = TON.ctx;
+    const ziel = c.createGain(); ziel.gain.value = 0.5; ziel.connect(aussen);   // Summen-Regler
     const hallEin = c.createGain(), hall = c.createConvolver(), hallAus = c.createGain();
-    hall.buffer = hallPuffer(); hallAus.gain.value = 0.5;
+    hall.buffer = hallPuffer(); hallAus.gain.value = 0.4;    // v10: trockener = mehr Hip-Hop
     hallEin.connect(hall); hall.connect(hallAus); hallAus.connect(ziel);
-    const flaecheK = kanal(ziel, hallEin, 0.7), celloK = kanal(ziel, hallEin, 0.6), snareK = kanal(ziel, hallEin, 0.55);
+    const geigenK = kanal(ziel, hallEin, 0.6, 0.38), celloK = kanal(ziel, hallEin, 0.5, 0.45),
+          introK = kanal(ziel, hallEin, 0.45, 0.9), klavierK = kanal(ziel, hallEin, 0.1, 1.0),    // Klavier im Groove: trocken, vorne
+          bassK = kanal(ziel, hallEin, 0.05, 1.1), beatK = kanal(ziel, hallEin, 0.08, 1.1),
+          snareK = kanal(ziel, hallEin, 0.3, 0.95), hatK = kanal(ziel, hallEin, 0.05, 0.95);
+    // Kick mit Punch: Bass-Trommel etwas höher abgespielt und kurz abgedämpft (Boom-Bap statt Konzertsaal)
+    const kick = (t, v) => { if (!P.bd) return; const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = P.bd; s.playbackRate.value = 1.3; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0.0001, t + 0.12, 0.07);
+      s.connect(g); g.connect(beatK); s.start(t); s.stop(t + 0.6); };
+    // Platten-Knistern unter dem ganzen Stück (Lo-Fi-Hip-Hop-Gefühl)
+    if (TON.knister) { const k = c.createBufferSource(), kf = c.createBiquadFilter(), kg = c.createGain();
+      k.buffer = TON.knister; k.loop = true; kf.type = 'highpass'; kf.frequency.value = 1200; kg.gain.value = 0.18;
+      k.connect(kf); kf.connect(kg); kg.connect(ziel); k.start(start); k.stop(start + TAKTSTART[TAKTE] + 1); }
+    // Satter Bass: leichte Sättigung (Obertöne → auch auf Laptop-Lautsprechern hörbar) + warmer Tiefpass
+    const kurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) kurve[i] = Math.tanh(1.8 * (i / 511.5 - 1));
+    const satt = c.createWaveShaper(), warm = c.createBiquadFilter(), sattG = c.createGain();
+    satt.curve = kurve; warm.type = 'lowpass'; warm.frequency.value = 420; sattG.gain.value = 0.6;
+    satt.connect(warm); warm.connect(sattG); sattG.connect(bassK);
 
-    const zeit = (takt, s) => start + (takt * 16 + s) * SCHRITT + (s % 4 === 2 ? SCHRITT * 0.18 : 0);   // leichter Schleppfuß
-    const TAKTE = 20;                                // 0–1 Intro · 2–17 Beat · 18–19 Schluss
+    const zeit = (takt, s) => {                                       // Takt + Sechzehntel, mit Tempo-Kurve und Swing (lang-kurz)
+      takt += Math.floor(s / 16); s = s % 16;
+      const st = SCHRITT_IN(takt);
+      return start + TAKTSTART[takt] + s * st + (s % 4 === 2 ? st * 0.3 : 0);   // v10: mehr Hip-Hop-Swing
+    };
+    const TAKTL = t => 16 * SCHRITT_IN(t);
     for (let takt = 0; takt < TAKTE; takt += 2) {
-      const intro = takt < 2, schluss = takt >= TAKTE - 2;
+      const intro = takt < 2, schluss = takt >= TAKTE - 2, melodieTeil = takt >= 10 && !schluss;
       const a = schluss ? AKKORDE[0] : AKKORDE[(Math.max(takt - 2, 0) / 2) % 4];
-      const zwei = 32 * SCHRITT;                     // Länge von 2 Takten
-      a.flaeche.forEach(m => flaeche(flaecheK, zeit(takt, 0), m, zwei * (schluss ? 1.4 : 1), 0.028));
-      // Cello: zwei lange, gebundene Töne pro Akkord (ab dem 2. Durchgang, damit es sich steigert)
-      if (intro || takt >= 10) a.cello.forEach((m, i) => cello(celloK, zeit(takt + i, 0), m + 12, 16 * SCHRITT, 0.06));   // eine Oktave höher, leiser
-      if (intro) continue;
+      const st = SCHRITT_IN(takt);
+
+      // Klavier
+      if (intro || schluss) {                                         // Chopin-Gruß: Nocturne-Figur, frei im Takt
+        for (let k = 0; k < 2; k++) a.figur.forEach((m, i) =>
+          spiele(P, introK, zeit(takt + k, i * 2) + frei() * 1.5, 'kl', m, 2.6, 0.5 * (1 - i * 0.04), 0.005, 0.8));
+      } else {                                                        // Groove: kurze Akkord-Stöße wie im Lo-Fi-Hip-Hop
+        const griff = [a.figur[1], a.figur[2], a.figur[4]];
+        // v11 „regelmäßige Unregelmäßigkeiten“ (George): Rhythmus-Muster im 4-Takt-Kreis A · B · A · C –
+        // dreimal fast gleich, beim vierten Mal bricht es aus (dichter, synkopiert) und läuft in einen Trommelwirbel.
+        const MUSTER = [
+          [[0, 0.38], [6, 0.3], [10, 0.26], [14, 0.2]],                       // A  n  mm  nn
+          [[0, 0.38], [3, 0.24], [6, 0.3], [11, 0.26]],                      // B  mmmn (gegen den Schlag)
+          [[0, 0.38], [6, 0.3], [10, 0.26], [14, 0.2]],                       // A
+          [[0, 0.38], [3, 0.26], [7, 0.3], [9, 0.24], [12, 0.3], [13, 0.26]] // C  ausbrechen – dann „dddd“
+        ];
+        if (OHNE_KLAVIER_IM_GROOVE) {} else for (let k = 0; k < 2; k++) MUSTER[(takt + k) % 4].forEach(([s, v]) => {
+          if (melodieTeil && s === 0) return;                          // unter der Melodie Platz lassen
+          griff.forEach(m => spiele(P, klavierK, zeit(takt + k, s) + frei() * 0.4, 'kl', m, 0.26, v, 0.003, 0.08));
+        });
+      }
+      if (intro) { spiele(P, celloK, zeit(takt, 0), 'vc', 50, TAKTL(0) * 2 + 0.5, 0.45, 0.6, 1.2); continue; }
+
+      // Streicher-Teppich (leiser als v8, damit der Groove vorne steht)
+      for (let k = 0; k < 2; k++) a.geigen.forEach(m => spiele(P, geigenK, zeit(takt + k, 0) - 0.15, 'vl', m, TAKTL(takt + k) + 0.7, schluss ? 0.32 : (melodieTeil ? 0.24 : 0.16), 0.45, 0.7));
+      if (melodieTeil) {
+        a.cello.forEach((m, i) => spiele(P, celloK, zeit(takt + i, 0), 'vc', m, TAKTL(takt + i) + 0.4, 0.36, 0.4, 0.6));
+        if (!OHNE_KLAVIER_IM_GROOVE) a.melodie.forEach(([m, s, l]) => spiele(P, klavierK, zeit(takt, s) + frei() * 0.5, 'kl', m, Math.max(l * st * 1.1, 0.5), s === 19 ? 0.5 : 0.62, 0.004, 0.25));
+        if (!OHNE_KLAVIER_IM_GROOVE) a.lauf.forEach((m, i) => spiele(P, klavierK, zeit(takt, 28 + i), 'kl', m, 0.3, 0.32 + i * 0.03, 0.004, 0.12));
+      }
+      const dicht = takt >= 4;                                        // v10: schon ab Takt 5 volle Sechzehntel
       for (let k = 0; k < 2; k++) {
         const tk = takt + k;
-        const b = a.bass + 12;                       // v6: weniger tief
-        if (schluss) { if (k === 0) { bass(ziel, zeit(tk, 0), b, 30 * SCHRITT); kick(ziel, zeit(tk, 0)); } continue; }
-        bass(ziel, zeit(tk, 0), b, 12 * SCHRITT);
-        bass(ziel, zeit(tk, 11), b, 4 * SCHRITT);
-        // schwerer, schleppender Breakbeat
-        (k === 0 ? [0, 7, 10] : [0, 3, 10, 11]).forEach(s => kick(ziel, zeit(tk, s)));
-        [4, 12].forEach(s => snare(snareK, zeit(tk, s)));
-        for (let s = 0; s < 16; s += 2) hat(ziel, zeit(tk, s), s % 4 === 0 ? 0.7 : 0.4);
-        rauschen(ziel, zeit(tk, 14), 'highpass', 6500, 0.05, 0.22);          // offene Hi-Hat vor der Eins
+        if (schluss) {
+          if (k === 0) { spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 2.2, 0.9, 0.005, 0.8); spiele(P, satt, zeit(tk, 0), 'kbs', a.tief, 3.5, 0.8, 0.08, 1.4); kick(zeit(tk, 0), 1.0); hihat(P, hatK, zeit(tk, 0), 0.25, true); }
+          continue;
+        }
+        // Bass: Zupfen = Anschlag · Bogen = Fundament
+        spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 1.2, 1.0, 0.004, 0.4);
+        if (tk % 4 === 3) { [8, 11, 14].forEach((s, i) => spiele(P, bassK, zeit(tk, s), 'kb', a.bass + [7, 5, 3][i], 0.5, 0.7, 0.004, 0.2)); }   // Bass-Lauf im 4. Takt
+        else spiele(P, bassK, zeit(tk, 11), 'kb', a.bass + (k === 0 ? 7 : 0), 0.9, 0.6, 0.005, 0.4);
+        spiele(P, satt, zeit(tk, 0), 'kbs', a.tief, TAKTL(tk) * 0.95, 0.75, 0.06, 0.4);
+        // Trommeln
+        const vierter = tk % 4 === 3;                                  // jeder 4. Takt: Variation + Wirbel
+        const KICKS = [[0, 3, 10], [0, 7, 9], [0, 3, 10], [0, 6, 8]];
+        KICKS[tk % 4].forEach((s, i) => kick(zeit(tk, s), i === 0 ? 1.0 : 0.75));   // Boom-Bap-Muster, im 4. Takt verschoben
+        if (vierter) [12, 13, 14, 15].forEach((s, i) => trommel(P, snareK, zeit(tk, s), 'sn', 0.35 + i * 0.15, 0.2));   // „dddd“
+        [4, 12].filter(s => !(tk % 4 === 3 && s === 12)).forEach(s => { trommel(P, snareK, zeit(tk, s), 'sn', 0.95, 0.35); trommel(P, snareK, zeit(tk, s), 'rim', 0.32, 0.15); trommel(P, hatK, zeit(tk, s), 'tb', 0.2, 0.25); });   // Snare + Rand = „Tschack“
+        [7, 15].concat(k === 1 ? [9] : []).forEach(s => trommel(P, snareK, zeit(tk, s), 'rim', s === 15 ? 0.2 : 0.12, 0.2));   // Geister-Schläge
+        // Hi-Hat: „ts tsts tsts“
+        for (let s = 0; s < 16; s++) {
+          const offen = k === 1 && s === 14;
+          if (offen && (tk % 4 !== 3)) { hihat(P, hatK, zeit(tk, s), 0.26, true); s++; continue; }
+          if (tk % 4 === 3 && s >= 12) continue;                         // Platz für den Wirbel
+          if (s % 2 === 1 && !dicht) continue;                          // am Anfang nur Achtel
+          if (s % 2 === 1 && (s === 7 || (s === 13 && k === 0))) continue;   // kleine Lücken = Luft zum Atmen
+          const v = s % 4 === 0 ? 0.4 : s % 2 === 0 ? 0.28 : 0.16;
+          hihat(P, hatK, zeit(tk, s) + (s % 2 === 1 ? st * 0.1 : 0), v, false);
+        }
       }
     }
-    return start + TAKTE * 16 * SCHRITT;
+    return start + TAKTSTART[TAKTE];
   }
 
   // Klang-Konzept (George 08.12.): Der Plattenspieler macht nur kurzes Klang-Feedback (Plopp + Knistern, ~3 s).
@@ -764,15 +813,18 @@
     TON.ende = setTimeout(() => { if (TON.lauf === lauf) { lauf.disconnect(); TON.lauf = null; } }, 4000);
   }
   // Warteschleifen-Lala: startet bei „Code schicken“, endet beim Login (oder Abbruch), spätestens nach dem Stück
-  function warteschleife() {
+  async function warteschleife() {
     tonbereit();
-    if (!TON.ctx || TON.ctx.state !== 'running') return;
+    if (!TON.ctx) return;
     stoppeKanal('warte', 0.05);
-    const c = TON.ctx, t0 = c.currentTime + 0.05;
+    const c = TON.ctx;
     const warte = TON.warte = c.createGain(); warte.gain.value = 0; warte.connect(TON.stumm);
-    warte.gain.linearRampToValueAtTime(0.7, t0 + 1.2);                 // sanft einblenden
-    const ende = Math.min(stueck(warte, t0), t0 + 60);
-    warte.gain.setValueAtTime(0.7, ende - 4); warte.gain.linearRampToValueAtTime(0, ende);
+    const P = await Promise.race([probenLaden(), new Promise(r => setTimeout(() => r(null), 4000))]);   // echte Töne entpacken (max. 4 s warten)
+    if (!P || TON.warte !== warte || c.state !== 'running') return;   // keine Töne da oder schon eingeloggt → still bleiben
+    const t0 = c.currentTime + 0.05;
+    warte.gain.setValueAtTime(0, t0); warte.gain.linearRampToValueAtTime(0.8, t0 + 1.2);   // sanft einblenden
+    const ende = Math.min(stueck(P, warte, t0), t0 + 60);
+    warte.gain.setValueAtTime(0.8, ende - 4); warte.gain.linearRampToValueAtTime(0, ende);
     clearTimeout(TON.warteEnde);
     TON.warteEnde = setTimeout(() => { if (TON.warte === warte) { warte.disconnect(); TON.warte = null; } }, (ende - c.currentTime + 0.5) * 1000);
   }
@@ -848,7 +900,13 @@
   $('startknopf').addEventListener('click', () => {
     tonbereit();
     if ($('plattenspieler').classList.contains('spielt')) abheben('⏸ Pause – drück START, dann geht’s weiter.');
-    else auflegen(speicher.tarif || vorschau || 'album');
+    else {
+      auflegen(speicher.tarif || vorschau || 'album');
+      // v11 (George 09.12.): START spielt unser Stück – auch für Gäste. Erst Plopp + Knistern, dann Musik (einmal, ca. 50 s).
+      // Öffnet jemand den Chat, blendet die Musik sanft aus (ruheBitte). Ohne Klick spielt nie etwas.
+      clearTimeout(TON.startMusik);
+      TON.startMusik = setTimeout(() => { if ($('plattenspieler').classList.contains('spielt') && !speicher.token) warteschleife(); }, 2600);
+    }
   });
 
   // ── Schritt 1: Code anfordern ───────────────────────────────────
