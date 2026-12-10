@@ -487,7 +487,7 @@
   <strong>Demo im Rahmen eines Weiterbildungsprojekts – LoudWax Records ist keine echte Firma.</strong>
   <details>
     <summary>Datenschutz in Kürze</summary>
-    Diese Seite setzt keine Cookies und lädt keine fremden Schriften, Bilder oder Bibliotheken. Liegt sie auf github.io, speichert der Anbieter GitHub (Microsoft, USA) beim Aufruf technische Zugriffsdaten wie deine IP-Adresse. Für die Anmeldung speichern wir deine Kundennummer, den Einmal-Code und ein Sitzungs-Bändchen (2 Stunden gültig). Deine Chat-Nachrichten verarbeitet ein KI-Dienst; Namen, Mail-Adressen und Telefonnummern werden vorher durch Platzhalter ersetzt. Im Gast-Chat (ohne Anmeldung) bitte gar keine persönlichen Daten eingeben. Das Bändchen liegt nur im Arbeitsspeicher dieser Seite – beim Neuladen oder Schließen ist es sofort weg.
+    Diese Seite setzt keine Cookies und lädt keine fremden Schriften, Bilder oder Bibliotheken. Liegt sie auf github.io, speichert der Anbieter GitHub (Microsoft, USA) beim Aufruf technische Zugriffsdaten wie deine IP-Adresse. Für die Anmeldung speichern wir deine Kundennummer, den Einmal-Code und ein Sitzungs-Bändchen (2 Stunden gültig; nach 15 Minuten ohne Eingabe meldet dich die Seite automatisch ab). Deine Chat-Nachrichten verarbeitet ein KI-Dienst; Namen, Mail-Adressen und Telefonnummern werden vorher durch Platzhalter ersetzt. Im Gast-Chat (ohne Anmeldung) bitte gar keine persönlichen Daten eingeben. Das Bändchen liegt nur im Arbeitsspeicher dieser Seite – beim Neuladen oder Schließen ist es sofort weg.
   </details>
   <div>Musik: selbst komponiert (C&amp;G), gespielt mit echten Instrumenten-Aufnahmen aus „VSCO 2 Community Edition“ von Versilian Studios (CC0, gemeinfrei; Klavier: Simon Dalzell / Ivy Audio). Knistern im Browser erzeugt.</div>
   <div>© 2026 C&amp;G · Claude &amp; George Ltd. Enterprises · <strong>Alle Rechte vorbehalten.</strong> Code, Gestaltung, Texte und Musik dürfen nur mit unserer Erlaubnis verwendet werden.</div>
@@ -609,7 +609,7 @@
     vc: { vc_d:50, vc_f:53, vc_a:57 },                                 // Cello-Gruppe
     kb: { kb_c:36, kb_e:40 },                                          // Kontrabass gezupft
     kbs: { kbs_g:31, kbs_b:34, kbs_d:38 },                             // Kontrabass gestrichen (v9: satter Grund unter dem Zupfen)
-    kl: { kl_1:57, kl_2:61, kl_3:65, kl_4:69, kl_5:73 },               // Klavier (Upright, leise angeschlagen)
+    kl: { kl_t1:45, kl_t2:49, kl_t3:53, kl_1:57, kl_2:61, kl_3:65, kl_4:69, kl_5:73 },   // v14: drei tiefe Töne dazu               // Klavier (Upright, leise angeschlagen)
     tr: { bd:0, sn:0, rim:0, sh:0, tb:0, hh1:0, hh2:0, hho:0 }                                    // Trommeln (ohne Tonhöhe)
   };
   const KLANG_ORDNER = 'klang/';
@@ -647,7 +647,7 @@
     s.connect(gg); gg.connect(ziel); s.start(t);
   }
 
-  // Unser Stück „Savas legt auf“ – v11 (C&G): Chopin-Intro → Lo-Fi-Boom-Bap (v10: schneller, Hip-Hop; v11: Muster A·B·A·C + Wirbel). D-Moll, viel Raum.
+  // Unser Stück „Savas legt auf“ – v18 (C&G): die Geige ist der Star (Melodie ab Takt 7, Läufe, Schlusston). v17 (C&G): ohne Klavier, Streicher pulsieren, Schlagzeug mit Fills + Shaker. v16 (C&G): wie v15, aber ohne Klavier. v15 (C&G): Car-Music-Tempo 118→122, Bumm auf jedem Schlag + Zähl-Spiel 1·2·3·1, Offbeat-Hi-Hat; v14 (C&G): Label-Version – 102→108 BPM, Klavier eine Oktave tiefer, sauberes A-Dur; v13: 808-Bass, Wechselbeat 4/4 · 4/4 · 4/4 · 3/4. Davor v11 (C&G): Chopin-Intro → Lo-Fi-Boom-Bap (v10: schneller, Hip-Hop; v11: Muster A·B·A·C + Wirbel). D-Moll, viel Raum.
   // Verlauf: v1–v6 im Browser nachgebaute Klänge („Plastik“, George: „unangenehm billig“) → v7 echte Instrumente
   // (George: „Welten-Unterschied – Klassik und 90er Lo-Fi“) → v8 Tempo steigt an, Klavier jazziger
   // → v9 (George): mehr „ts tsts tsts“ (Hi-Hat), lebendiger, Klavier weniger Schmuse, satter Bass.
@@ -657,10 +657,15 @@
   // Aufbau (20 Takte ≈ 52 s): 0–1 Klavier allein (Chopin-Gruß) · 2–9 Groove baut sich auf · 10–17 Melodie · 18–19 Schluss.
   const TAKTE = 20;
   // v12 (George 09.12.): Klavier im Groove raus – nur Chopin-Intro + Schlussakkord bleiben. Muster/Melodie stehen noch im Code (Schalter).
-  const OHNE_KLAVIER_IM_GROOVE = true;
-  const BPM = t => t < 2 ? 86 : t < 10 ? 94 : t < 18 ? 94 + (t - 10) * 6 / 7 : (t === 18 ? 96 : 88);   // v10: n Tick schneller
+  const OHNE_KLAVIER = true;              // v16 (George): Klavier ganz raus – Code bleibt für Plan B „Musikproduzent“
+  const OHNE_KLAVIER_IM_GROOVE = OHNE_KLAVIER;   // v13: Klavier-Stöße wieder im Groove (im Wechselmuster)
+  const OHNE_MELODIE = true;              // v13: die schmusige Klavier-Melodie bleibt aus (Plan B „Musikproduzent“)
+  // v13 (George 10.12.): „Vierteltakt, Vierteltakt, Dreiviertel“ – jeder 4. Groove-Takt ist ein echter 3/4-Takt.
+  const DREIVIERTEL = t => t === 9 || t === 17;   // v15: Dreivierteltakt nur noch am Ende jeder großen Runde
+  const SCHRITTE = t => DREIVIERTEL(t) ? 12 : 16;
+  const BPM = t => t < 2 ? 92 : t < 10 ? 118 : t < 18 ? 118 + (t - 10) * 4 / 7 : (t === 18 ? 116 : 100);   // v15: Car-Music-Tempo (118 → 122)
   const SCHRITT_IN = t => 60 / BPM(Math.min(t, TAKTE - 1)) / 4;       // eine Sechzehntel im Takt t
-  const TAKTSTART = [0]; for (let t = 0; t < TAKTE; t++) TAKTSTART.push(TAKTSTART[t] + 16 * SCHRITT_IN(t));
+  const TAKTSTART = [0]; for (let t = 0; t < TAKTE; t++) TAKTSTART.push(TAKTSTART[t] + SCHRITTE(t) * SCHRITT_IN(t));
   const AKKORDE = [                                  // je 2 Takte · D-Moll mit Jazz-Farben
     { name:'Dm11',    bass:38, tief:38, geigen:[69, 72, 76], cello:[50, 53], figur:[57, 60, 64, 65, 69, 72, 76, 72],
       melodie:[[69,0,6],[72,6,2],[76,8,6],[74,14,2],[72,16,3],[68,19,1],[69,20,4],[65,24,4]], lauf:[70, 72, 74, 76] },
@@ -668,8 +673,8 @@
       melodie:[[77,0,6],[76,6,2],[74,8,6],[72,14,2],[74,16,4],[69,20,4],[72,24,4]], lauf:[74, 73, 72, 71] },
     { name:'Gm11',    bass:43, tief:31, geigen:[70, 74, 77], cello:[46, 50], figur:[55, 58, 62, 65, 69, 72, 70, 65],
       melodie:[[70,0,6],[69,6,2],[67,8,6],[70,14,2],[74,16,4],[72,20,4],[69,24,4]], lauf:[67, 69, 70, 72] },
-    { name:'A7b9',    bass:33, tief:33, geigen:[67, 70, 73], cello:[52, 49], figur:[57, 61, 64, 67, 70, 73, 70, 67],
-      melodie:[[73,0,8],[70,8,8],[69,16,6],[67,22,2],[65,24,4]], lauf:[65, 66, 67, 68] }
+    { name:'A',       bass:33, tief:33, geigen:[69, 73, 76], cello:[52, 49], figur:[57, 61, 64, 69, 73, 76, 73, 69],   // v14: sauberes A-Dur statt A7b9 (klang „verstimmt“)
+      melodie:[[73,0,8],[76,8,8],[74,16,6],[73,22,2],[69,24,4]], lauf:[64, 66, 68, 69] }
   ];
   function hallPuffer() {
     if (TON.hall && TON.hall.sampleRate === TON.ctx.sampleRate) return TON.hall;
@@ -696,14 +701,15 @@
 
   function stueck(P, aussen, start) {
     const c = TON.ctx;
-    const ziel = c.createGain(); ziel.gain.value = 0.5; ziel.connect(aussen);   // Summen-Regler
+    const ziel = c.createGain(); ziel.gain.value = 0.44; ziel.connect(aussen);   // Summen-Regler
     const hallEin = c.createGain(), hall = c.createConvolver(), hallAus = c.createGain();
     hall.buffer = hallPuffer(); hallAus.gain.value = 0.4;    // v10: trockener = mehr Hip-Hop
     hallEin.connect(hall); hall.connect(hallAus); hallAus.connect(ziel);
     const geigenK = kanal(ziel, hallEin, 0.6, 0.38), celloK = kanal(ziel, hallEin, 0.5, 0.45),
           introK = kanal(ziel, hallEin, 0.45, 0.9), klavierK = kanal(ziel, hallEin, 0.1, 1.0),    // Klavier im Groove: trocken, vorne
           bassK = kanal(ziel, hallEin, 0.05, 1.1), beatK = kanal(ziel, hallEin, 0.08, 1.1),
-          snareK = kanal(ziel, hallEin, 0.3, 0.95), hatK = kanal(ziel, hallEin, 0.05, 0.95);
+          snareK = kanal(ziel, hallEin, 0.3, 0.95), hatK = kanal(ziel, hallEin, 0.05, 0.95),
+          soloK = kanal(ziel, hallEin, 0.55, 0.95);   // v18: die Geige ist der Star
     // Kick mit Punch: Bass-Trommel etwas höher abgespielt und kurz abgedämpft (Boom-Bap statt Konzertsaal)
     const kick = (t, v) => { if (!P.bd) return; const s = c.createBufferSource(), g = c.createGain();
       s.buffer = P.bd; s.playbackRate.value = 1.3; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0.0001, t + 0.12, 0.07);
@@ -719,71 +725,94 @@
     satt.connect(warm); warm.connect(sattG); sattG.connect(bassK);
 
     const zeit = (takt, s) => {                                       // Takt + Sechzehntel, mit Tempo-Kurve und Swing (lang-kurz)
-      takt += Math.floor(s / 16); s = s % 16;
+      while (takt < TAKTE && s >= SCHRITTE(takt)) { s -= SCHRITTE(takt); takt++; }
       const st = SCHRITT_IN(takt);
-      return start + TAKTSTART[takt] + s * st + (s % 4 === 2 ? st * 0.3 : 0);   // v10: mehr Hip-Hop-Swing
+      return start + TAKTSTART[takt] + s * st + (s % 4 === 2 ? st * (takt < 2 ? 0.3 : 0.08) : 0);   // v15: im Groove gerade (treibend), nur im Intro Swing
     };
-    const TAKTL = t => 16 * SCHRITT_IN(t);
+    const TAKTL = t => SCHRITTE(t) * SCHRITT_IN(t);
+    // 808-Bass (v13, George: „elektronisch, kürzer“): kurzer Sinus-Bumm, der leicht nach unten rutscht, durch die Sättigung
+    const b808 = (t, midi, dauer, v) => { const o = c.createOscillator(), g = c.createGain(), f = hz(midi);
+      o.type = 'sine'; o.frequency.setValueAtTime(f * 1.8, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.setTargetAtTime(0.0001, t + dauer * 0.5, dauer * 0.25);
+      o.connect(g); g.connect(satt); o.start(t); o.stop(t + dauer * 2 + 0.1); };
     for (let takt = 0; takt < TAKTE; takt += 2) {
       const intro = takt < 2, schluss = takt >= TAKTE - 2, melodieTeil = takt >= 10 && !schluss;
       const a = schluss ? AKKORDE[0] : AKKORDE[(Math.max(takt - 2, 0) / 2) % 4];
       const st = SCHRITT_IN(takt);
 
       // Klavier
-      if (intro || schluss) {                                         // Chopin-Gruß: Nocturne-Figur, frei im Takt
+      if (OHNE_KLAVIER) {} else if (intro || schluss) {                // Chopin-Gruß: Nocturne-Figur, frei im Takt
         for (let k = 0; k < 2; k++) a.figur.forEach((m, i) =>
           spiele(P, introK, zeit(takt + k, i * 2) + frei() * 1.5, 'kl', m, 2.6, 0.5 * (1 - i * 0.04), 0.005, 0.8));
       } else {                                                        // Groove: kurze Akkord-Stöße wie im Lo-Fi-Hip-Hop
-        const griff = [a.figur[1], a.figur[2], a.figur[4]];
+        const griff = [a.figur[1], a.figur[2], a.figur[4]].map(m => m - 12);   // v14: eine Oktave tiefer (George: „Schimmel statt Taiwan“)
         // v11 „regelmäßige Unregelmäßigkeiten“ (George): Rhythmus-Muster im 4-Takt-Kreis A · B · A · C –
         // dreimal fast gleich, beim vierten Mal bricht es aus (dichter, synkopiert) und läuft in einen Trommelwirbel.
         const MUSTER = [
           [[0, 0.38], [6, 0.3], [10, 0.26], [14, 0.2]],                       // A  n  mm  nn
           [[0, 0.38], [3, 0.24], [6, 0.3], [11, 0.26]],                      // B  mmmn (gegen den Schlag)
           [[0, 0.38], [6, 0.3], [10, 0.26], [14, 0.2]],                       // A
-          [[0, 0.38], [3, 0.26], [7, 0.3], [9, 0.24], [12, 0.3], [13, 0.26]] // C  ausbrechen – dann „dddd“
+          [[0, 0.38], [3, 0.26], [6, 0.3], [8, 0.24], [9, 0.26]]             // C  Dreivierteltakt: ausbrechen – dann „dddd“
         ];
         if (OHNE_KLAVIER_IM_GROOVE) {} else for (let k = 0; k < 2; k++) MUSTER[(takt + k) % 4].forEach(([s, v]) => {
-          if (melodieTeil && s === 0) return;                          // unter der Melodie Platz lassen
+          if (s >= SCHRITTE(takt + k)) return;
+          if (!OHNE_MELODIE && melodieTeil && s === 0) return;          // unter der Melodie Platz lassen
           griff.forEach(m => spiele(P, klavierK, zeit(takt + k, s) + frei() * 0.4, 'kl', m, 0.26, v, 0.003, 0.08));
         });
       }
-      if (intro) { spiele(P, celloK, zeit(takt, 0), 'vc', 50, TAKTL(0) * 2 + 0.5, 0.45, 0.6, 1.2); continue; }
+      if (intro) { spiele(P, celloK, zeit(takt, 0), 'vc', 50, TAKTL(0) * 2 + 0.5, 0.45, 0.6, 1.2);
+        spiele(P, soloK, zeit(1, 0), 'vl', 69, TAKTL(1) + 0.4, 0.35, 0.8, 0.6); continue; }   // v18: die Geige kündigt sich an
 
       // Streicher-Teppich (leiser als v8, damit der Groove vorne steht)
-      for (let k = 0; k < 2; k++) a.geigen.forEach(m => spiele(P, geigenK, zeit(takt + k, 0) - 0.15, 'vl', m, TAKTL(takt + k) + 0.7, schluss ? 0.32 : (melodieTeil ? 0.24 : 0.16), 0.45, 0.7));
+      for (let k = 0; k < 2; k++) a.geigen.forEach(m => spiele(P, geigenK, zeit(takt + k, 0) - 0.15, 'vl', m, TAKTL(takt + k) + 0.7, schluss ? 0.3 : 0.08, 0.45, 0.7));   // v17: Teppich ganz leise …
+      if (!schluss) for (let k = 0; k < 2; k++) [2, 6, 10, 14].filter(s => s < SCHRITTE(takt + k)).forEach((s, i) => {   // … dafür pulsierende Streicher auf den Offbeats
+        const m = a.geigen[(i + k) % a.geigen.length] + (melodieTeil && i % 2 === 1 ? 12 : 0);
+        spiele(P, geigenK, zeit(takt + k, s), 'vl', m, 0.32, takt >= 6 ? 0.16 : 0.24, 0.02, 0.15); });
+      // v18 (George): „Lass die Geige den Star sein“ – Solo-Geige singt die Melodie ab Takt 7, Läufe ab Takt 11
+      if (!schluss && takt >= 6) {
+        const paar = SCHRITTE(takt) + SCHRITTE(takt + 1);
+        a.melodie.filter(([m, s]) => s < paar).forEach(([m, s, l]) => spiele(P, soloK, zeit(takt, s), 'vl', m, Math.max(l * st * 1.15, 0.45), 0.5, 0.05, 0.25));
+        if (melodieTeil) a.lauf.forEach((m, i) => { if (28 + i < paar) spiele(P, soloK, zeit(takt, 28 + i), 'vl', m, 0.2, 0.36 + i * 0.03, 0.01, 0.08); });
+      }
+      if (schluss) spiele(P, soloK, zeit(takt, 0), 'vl', 74, TAKTL(takt) * 2 + 1.2, 0.5, 0.3, 1.2);   // Schlusston der Geige
       if (melodieTeil) {
         a.cello.forEach((m, i) => spiele(P, celloK, zeit(takt + i, 0), 'vc', m, TAKTL(takt + i) + 0.4, 0.36, 0.4, 0.6));
-        if (!OHNE_KLAVIER_IM_GROOVE) a.melodie.forEach(([m, s, l]) => spiele(P, klavierK, zeit(takt, s) + frei() * 0.5, 'kl', m, Math.max(l * st * 1.1, 0.5), s === 19 ? 0.5 : 0.62, 0.004, 0.25));
-        if (!OHNE_KLAVIER_IM_GROOVE) a.lauf.forEach((m, i) => spiele(P, klavierK, zeit(takt, 28 + i), 'kl', m, 0.3, 0.32 + i * 0.03, 0.004, 0.12));
+        if (!OHNE_MELODIE) a.melodie.forEach(([m, s, l]) => spiele(P, klavierK, zeit(takt, s) + frei() * 0.5, 'kl', m, Math.max(l * st * 1.1, 0.5), s === 19 ? 0.5 : 0.62, 0.004, 0.25));
+        if (!OHNE_MELODIE) a.lauf.forEach((m, i) => spiele(P, klavierK, zeit(takt, 28 + i), 'kl', m, 0.3, 0.32 + i * 0.03, 0.004, 0.12));
       }
-      const dicht = takt >= 4;                                        // v10: schon ab Takt 5 volle Sechzehntel
+      const dicht = takt >= 2;                                        // v13: sofort volle Sechzehntel
       for (let k = 0; k < 2; k++) {
         const tk = takt + k;
         if (schluss) {
-          if (k === 0) { spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 2.2, 0.9, 0.005, 0.8); spiele(P, satt, zeit(tk, 0), 'kbs', a.tief, 3.5, 0.8, 0.08, 1.4); kick(zeit(tk, 0), 1.0); hihat(P, hatK, zeit(tk, 0), 0.25, true); }
+          if (k === 0) { spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 2.2, 0.9, 0.005, 0.8); b808(zeit(tk, 0), a.bass, 1.6, 0.9); kick(zeit(tk, 0), 1.0); hihat(P, hatK, zeit(tk, 0), 0.25, true); }
           continue;
         }
         // Bass: Zupfen = Anschlag · Bogen = Fundament
-        spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 1.2, 1.0, 0.004, 0.4);
-        if (tk % 4 === 3) { [8, 11, 14].forEach((s, i) => spiele(P, bassK, zeit(tk, s), 'kb', a.bass + [7, 5, 3][i], 0.5, 0.7, 0.004, 0.2)); }   // Bass-Lauf im 4. Takt
-        else spiele(P, bassK, zeit(tk, 11), 'kb', a.bass + (k === 0 ? 7 : 0), 0.9, 0.6, 0.005, 0.4);
-        spiele(P, satt, zeit(tk, 0), 'kbs', a.tief, TAKTL(tk) * 0.95, 0.75, 0.06, 0.4);
+        spiele(P, bassK, zeit(tk, 0), 'kb', a.bass, 0.8, 0.55, 0.004, 0.3);   // Zupfen nur noch als Anschlag
+        if (DREIVIERTEL(tk)) { [6, 8, 10].forEach((s, i) => b808(zeit(tk, s), a.bass + [7, 5, 3][i], 0.22, 0.75)); }   // 808-Lauf im Dreivierteltakt
+        else spiele(P, bassK, zeit(tk, 11), 'kb', a.bass + (k === 0 ? 7 : 0), 0.6, 0.4, 0.005, 0.3);
+        // v15: 808 läuft mit dem Bumm auf jedem Schlag (kurz)
+        [0, 4, 8, 12].filter(s => s < SCHRITTE(tk)).forEach((s, i) => b808(zeit(tk, s), a.bass + (i === 2 && tk % 2 === 1 ? 12 : 0), i === 0 ? 0.35 : 0.2, i === 0 ? 0.9 : 0.65));
         // Trommeln
-        const vierter = tk % 4 === 3;                                  // jeder 4. Takt: Variation + Wirbel
-        const KICKS = [[0, 3, 10], [0, 7, 9], [0, 3, 10], [0, 6, 8]];
-        KICKS[tk % 4].forEach((s, i) => kick(zeit(tk, s), i === 0 ? 1.0 : 0.75));   // Boom-Bap-Muster, im 4. Takt verschoben
-        if (vierter) [12, 13, 14, 15].forEach((s, i) => trommel(P, snareK, zeit(tk, s), 'sn', 0.35 + i * 0.15, 0.2));   // „dddd“
-        [4, 12].filter(s => !(tk % 4 === 3 && s === 12)).forEach(s => { trommel(P, snareK, zeit(tk, s), 'sn', 0.95, 0.35); trommel(P, snareK, zeit(tk, s), 'rim', 0.32, 0.15); trommel(P, hatK, zeit(tk, s), 'tb', 0.2, 0.25); });   // Snare + Rand = „Tschack“
-        [7, 15].concat(k === 1 ? [9] : []).forEach(s => trommel(P, snareK, zeit(tk, s), 'rim', s === 15 ? 0.2 : 0.12, 0.2));   // Geister-Schläge
+        const vierter = DREIVIERTEL(tk);                               // Dreivierteltakt: Variation + Wirbel
+        // v15 (George): der Bumm auf jedem Schlag – und im Wechsel das Zähl-Spiel „Bumm · Bum-Bum · Bum-Bum-Bum · Bumm“
+        const ZAEHL = [0, 4, 6, 8, 8 + 4 / 3, 8 + 8 / 3, 12];               // 1× · 2× · 3× (Triole) · 1×
+        const KICK = vierter ? [0, 4] : (tk % 2 === 1 ? ZAEHL : [0, 4, 8, 12]);
+        KICK.forEach(s => kick(zeit(tk, s), s % 4 === 0 ? 1.0 : 0.72));
+        if (vierter) [8, 9, 10, 11].forEach((s, i) => trommel(P, snareK, zeit(tk, s), 'sn', 0.35 + i * 0.15, 0.2));   // „dddd“
+        [4, 12].filter(s => !(vierter && s === 12)).forEach(s => { trommel(P, snareK, zeit(tk, s), 'sn', 0.95, 0.35); trommel(P, snareK, zeit(tk, s), 'rim', 0.32, 0.15); trommel(P, hatK, zeit(tk, s), 'tb', 0.2, 0.25); });   // Snare + Rand = „Tschack“
+        [3, 7, 10, 15].concat(k === 1 ? [9, 13] : []).filter(s => s < SCHRITTE(tk) && !(vierter && s >= 8)).forEach(s => trommel(P, snareK, zeit(tk, s), 'rim', s === 15 ? 0.2 : 0.12, 0.2));   // Geister-Schläge
+        // v17 Taktfreude: Shaker in Sechzehnteln, kleiner Snare-Fill am Ende jedes 2. Takts, offenes Becken am Rundenstart
+        for (let s = 1; s < SCHRITTE(tk); s += 2) trommel(P, beatK, zeit(tk, s), 'sh', 0.1, 0.12);
+        if (k === 1 && !vierter) [13, 14, 15].forEach((s, i) => trommel(P, snareK, zeit(tk, s), 'sn', 0.3 + i * 0.15, 0.15));
+        if (tk === 2 || tk === 10) hihat(P, hatK, zeit(tk, 0), 0.4, true);
         // Hi-Hat: „ts tsts tsts“
-        for (let s = 0; s < 16; s++) {
+        for (let s = 0; s < SCHRITTE(tk); s++) {
           const offen = k === 1 && s === 14;
-          if (offen && (tk % 4 !== 3)) { hihat(P, hatK, zeit(tk, s), 0.26, true); s++; continue; }
-          if (tk % 4 === 3 && s >= 12) continue;                         // Platz für den Wirbel
+          if (offen && !vierter) { hihat(P, hatK, zeit(tk, s), 0.26, true); s++; continue; }
+          if (vierter && s >= 8) continue;                              // Platz für den Wirbel
           if (s % 2 === 1 && !dicht) continue;                          // am Anfang nur Achtel
-          if (s % 2 === 1 && (s === 7 || (s === 13 && k === 0))) continue;   // kleine Lücken = Luft zum Atmen
-          const v = s % 4 === 0 ? 0.4 : s % 2 === 0 ? 0.28 : 0.16;
+          const v = s % 4 === 2 ? 0.42 : s % 4 === 0 ? 0.26 : 0.16;      // v15: Betonung auf dem Offbeat („ts“ zwischen den Bumms) = House-Gefühl
           hihat(P, hatK, zeit(tk, s) + (s % 2 === 1 ? st * 0.1 : 0), v, false);
         }
       }
@@ -1111,6 +1140,18 @@
     meldung('meldung1', warGast ? 'Chat beendet. Schön, dass du da warst! 👋' : 'Du bist abgemeldet. 👋', 'gut');
     if (!warGast) abheben();
   });
+
+  // ── Sicherheit (10.12., George: „nicht dass die Ex das Release löscht, weil der Chat noch offen ist“) ──
+  // Wer angemeldet ist und 15 Minuten nichts tippt oder klickt, wird automatisch abgemeldet (wie beim Online-Banking).
+  const LEERLAUF_MIN = 15;
+  let letzteAktivitaet = Date.now();
+  ['keydown', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { letzteAktivitaet = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (speicher.token && Date.now() - letzteAktivitaet > LEERLAUF_MIN * 60000) {
+      $('abmelden').click();
+      meldung('meldung1', 'Zu deiner Sicherheit abgemeldet – ' + LEERLAUF_MIN + ' Minuten ohne Eingabe. 🔒', 'gut');
+    }
+  }, 30000);
 
   // ── Vorschau ohne Login (nur die Optik, kein Chat): ?vorschau=album | ?vorschau=single
   const vorschau = new URLSearchParams(location.search).get('vorschau');
